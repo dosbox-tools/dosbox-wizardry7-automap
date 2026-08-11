@@ -125,6 +125,8 @@ Bit32s ticksDone;
 Bit32u ticksScheduled;
 bool ticksLocked;
 
+bool AutoMapExitLoop(void);
+
 static Bitu Normal_Loop(void) {
 	Bits ret;
 	while (1) {
@@ -138,6 +140,7 @@ static Bitu Normal_Loop(void) {
 #if C_DEBUG
 			if (DEBUG_ExitLoop()) return 0;
 #endif
+			if (AutoMapExitLoop()) return 0;
 		} else {
 			GFX_Events();
 			if (ticksRemain>0) {
@@ -305,6 +308,7 @@ static void DOSBOX_RealInit(Section * sec) {
 	else E_Exit("DOSBOX:Unknown machine type %s",mtype.c_str());
 }
 
+void AutoMapInit(Section *section);
 
 void DOSBOX_Init(void) {
 	Section_prop * secprop;
@@ -560,6 +564,11 @@ void DOSBOX_Init(void) {
 	Pint->Set_values(rates);
 	Pint->Set_help("Sample rate of the PC-Speaker sound generation.");
 
+	Pint = secprop->Add_int("wizpopfix",Property::Changeable::WhenIdle,0);
+	const char* wizpopfix[] = { "0", "6", "7", 0};
+	Pint->Set_values(wizpopfix);
+	Pint->Set_help("Reduces popping in Wizardry 6 / 7.");
+
 	secprop->AddInitFunction(&TANDYSOUND_Init,true);//done
 	const char* tandys[] = { "auto", "on", "off", 0};
 	Pstring = secprop->Add_string("tandy",Property::Changeable::WhenIdle,"auto");
@@ -675,7 +684,22 @@ void DOSBOX_Init(void) {
 #endif
 //	secprop->AddInitFunction(&CREDITS_Init);
 
-	//TODO ?
+	secprop=control->AddSection_prop("AutoMap",&AutoMapInit,true);
+	Pbool = secprop->Add_bool("enable",Property::Changeable::OnlyAtStart, true);
+	Pbool->Set_help("Enable automap feature for Wizardry 6 & Wizardry 7.");
+	Pbool = secprop->Add_bool("show_tooltips",Property::Changeable::OnlyAtStart, true);
+	Pbool->Set_help("Enable tooltips feature for Wizardry 6 & Wizardry 7.");
+	Pbool = secprop->Add_bool("hide_in_dark_zones",Property::Changeable::OnlyAtStart, true);
+	Pbool->Set_help("Hides automap in dark zones(Wizardry 6 & Wizardry 7).");
+	Pint = secprop->Add_int("width",Property::Changeable::OnlyAtStart,512);
+	Pint->SetMinMax(2,4096);
+	Pint->Set_help("Width of automap window.");
+	Pint = secprop->Add_int("height",Property::Changeable::OnlyAtStart,512);
+	Pint->SetMinMax(2,4096);
+	Pint->Set_help("Height of automap window.");
+	Pbool = secprop->Add_bool("wiz7_sns_mode",Property::Changeable::OnlyAtStart, false);
+	Pbool->Set_help("Enable \"Skill & Spell\" Mode (Wizardry 7).");
+
 	secline=control->AddSection_line("autoexec",&AUTOEXEC_Init);
 	MSG_Add("AUTOEXEC_CONFIGFILE_HELP",
 		"Lines in this section will be run at startup.\n"

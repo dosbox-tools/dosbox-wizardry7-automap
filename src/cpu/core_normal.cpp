@@ -32,6 +32,9 @@
 #include "debug.h"
 #endif
 
+bool AutomapBreakpoint(void);
+extern Bitu automapCallback;
+
 #if (!C_CORE_INLINE)
 #define LoadMb(off) mem_readb(off)
 #define LoadMw(off) mem_readw(off)

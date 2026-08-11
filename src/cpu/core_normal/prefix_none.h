@@ -746,6 +746,10 @@
 		if (DEBUG_Breakpoint())
 			return debugCallback;
 #endif			
+		//Automap mod
+		FillFlags();
+		if (AutomapBreakpoint())
+			return automapCallback;
 		CPU_SW_Interrupt_NoIOPLCheck(3,GETIP);
 #if CPU_TRAP_CHECK
 		cpu.trap_skip=true;

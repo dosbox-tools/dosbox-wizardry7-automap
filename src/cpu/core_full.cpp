@@ -28,6 +28,8 @@
 #include "inout.h"
 #include "callback.h"
 
+bool AutomapBreakpoint(void);
+extern Bitu automapCallback;
 
 typedef PhysPt EAPoint;
 #define SegBase(c)	SegPhys(c)

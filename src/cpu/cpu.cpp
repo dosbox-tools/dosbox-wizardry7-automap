@@ -31,6 +31,8 @@
 #include "lazyflags.h"
 #include "support.h"
 
+bool AutomapBreakpoint(void);
+
 Bitu DEBUG_EnableDebugger(void);
 extern void GFX_SetTitle(Bit32s cycles ,Bits frameskip,bool paused);
 
@@ -562,6 +564,14 @@ void CPU_Interrupt(Bitu num,Bitu type,Bitu oldeip) {
 		}
 	};
 #endif
+	//Automap mod
+	switch (num){
+	case 0x03:
+		if (AutomapBreakpoint()){
+			CPU_Cycles = 0;
+			return;
+		}
+	}
 	if (!cpu.pmode) {
 		/* Save everything on a 16-bit stack */
 		CPU_Push16(reg_flags & 0xffff);

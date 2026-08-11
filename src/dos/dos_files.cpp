@@ -458,6 +458,7 @@ static bool PathExists(char const * const name) {
 	return true;
 }
 
+void AutoMapOnCreateDOSFile(const char * fileName);
 
 bool DOS_CreateFile(char const * name,Bit16u attributes,Bit16u * entry) {
 	// Creation of a device is the same as opening it
@@ -497,6 +498,7 @@ bool DOS_CreateFile(char const * name,Bit16u attributes,Bit16u * entry) {
 		Files[handle]->SetDrive(drive);
 		Files[handle]->AddRef();
 		psp.SetFileHandle(*entry,handle);
+		AutoMapOnCreateDOSFile(fullname);
 		return true;
 	} else {
 		if(!PathExists(name)) DOS_SetError(DOSERR_PATH_NOT_FOUND); 
@@ -504,6 +506,8 @@ bool DOS_CreateFile(char const * name,Bit16u attributes,Bit16u * entry) {
 		return false;
 	}
 }
+
+void AutoMapOnOpenDOSFile(const char * fileName, Bit8u flags, Bit16u entry);
 
 bool DOS_OpenFile(char const * name,Bit8u flags,Bit16u * entry) {
 	/* First check for devices */
@@ -554,6 +558,7 @@ bool DOS_OpenFile(char const * name,Bit8u flags,Bit16u * entry) {
 	if (exists || device ) { 
 		Files[handle]->AddRef();
 		psp.SetFileHandle(*entry,handle);
+		AutoMapOnOpenDOSFile(fullname,flags,*entry);
 		return true;
 	} else {
 		//Test if file exists, but opened in read-write mode (and writeprotected)

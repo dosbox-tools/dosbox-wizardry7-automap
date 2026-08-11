@@ -17,6 +17,9 @@
  */
 
 /* $Id: cdrom_ioctl_os2.cpp,v 1.4 2009-05-27 09:15:41 qbix79 Exp $ */
+#include "SDL_version.h"
+// On all platforms, if SDL 2.0 is used then we don't support physical CD-ROMs.
+#if !SDL_VERSION_ATLEAST(2,0,0)
 
 #include <string.h>
 #include "dosbox.h"
@@ -151,3 +154,4 @@ bool CDROM_Interface_Ioctl::SetDevice(char* path, int forceCD) {
 }
 
 #endif
+#endif	// SDL_VERSION_ATLEAST(2,0,0)

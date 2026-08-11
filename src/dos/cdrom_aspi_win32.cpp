@@ -18,6 +18,9 @@
 
 /* $Id: cdrom_aspi_win32.cpp,v 1.21 2009-05-27 09:15:41 qbix79 Exp $ */
 
+#include "SDL_version.h"
+// On all platforms, if SDL 2.0 is used then we don't support physical CD-ROMs.
+#if !SDL_VERSION_ATLEAST(2,0,0)
 #if defined (WIN32)
 
 #include <ctype.h>
@@ -34,7 +37,8 @@
 #include <ntddscsi.h>
 #include <winioctl.h>			// Ioctl stuff
 #else 
-#include "ddk/ntddcdrm.h"		// Ioctl stuff
+
+#include "ddk/ntddcdrm.h"     // Ioctl stuff
 #include "ddk/ntddscsi.h"
 #endif
 
@@ -763,3 +767,4 @@ bool CDROM_Interface_Aspi::ReadSectors(PhysPt buffer, bool raw, unsigned long se
 };
 
 #endif
+#endif	// SDL_VERSION_ATLEAST(2,0,0

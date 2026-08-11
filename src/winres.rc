@@ -4,6 +4,7 @@
 // icon resource
 dosbox_ico ICON "dosbox.ico"
 
+MANIFEST_RESOURCE_ID RT_MANIFEST "Application.manifest"
 
 // version resource
 VS_VERSION_INFO VERSIONINFO

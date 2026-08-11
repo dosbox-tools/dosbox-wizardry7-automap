@@ -345,6 +345,10 @@ switch (inst.code.op) {
 		else if (DEBUG_IntBreakpoint(inst_op1_b)) 
 			return debugCallback;
 #endif
+		//Automap mod
+		FillFlags();
+		if (((inst.entry & 0xFF)==0xcc) && AutomapBreakpoint())
+			return automapCallback;
 		CPU_SW_Interrupt(inst_op1_b,GetIP());
 		continue;
 	case O_INb:

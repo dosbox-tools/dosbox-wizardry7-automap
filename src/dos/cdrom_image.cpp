@@ -44,6 +44,24 @@ using namespace std;
 #define MAX_LINE_LENGTH 512
 #define MAX_FILENAME_LENGTH 256
 
+// With no CD-ROM support on SDL 2.0, we need these. ***Taken off SDL_cdrom.h***
+#ifndef CD_FPS
+#define CD_FPS	75
+#endif
+#ifndef MSF_TO_FRAMES
+#define MSF_TO_FRAMES(M, S, F)	((M)*60*CD_FPS+(S)*CD_FPS+(F))
+#endif
+#ifndef FRAMES_TO_MSF
+#define FRAMES_TO_MSF(f, M,S,F)	{					\
+	int value = f;							\
+	*(F) = value%CD_FPS;						\
+	value /= CD_FPS;						\
+	*(S) = value%60;						\
+	value /= 60;							\
+	*(M) = value;							\
+}
+#endif
+
 CDROM_Interface_Image::BinaryFile::BinaryFile(const char *filename, bool &error)
 {
 	file = new ifstream(filename, ios::in | ios::binary);
@@ -107,6 +125,19 @@ bool CDROM_Interface_Image::AudioFile::read(Bit8u *buffer, int seek, int count)
 	return !(sample->flags & SOUND_SAMPLEFLAG_ERROR);
 }
 
+#ifdef WIN32
+#ifndef __MINGW32__
+static long lround(double x)
+{
+	if (x < 0.0)
+        return (long)(x - 0.5);
+    else
+        return (long)(x + 0.5);
+}
+
+#undef max
+#endif
+#endif
 int CDROM_Interface_Image::AudioFile::getLength()
 {
 	int time = 1;

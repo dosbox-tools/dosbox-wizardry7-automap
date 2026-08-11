@@ -99,7 +99,10 @@ void DOS_UpdatePSPName(void) {
 	GFX_SetTitle(-1,-1,false);
 }
 
+void AutomapTerminate();
+
 void DOS_Terminate(Bit16u pspseg,bool tsr,Bit8u exitcode) {
+	AutomapTerminate();
 
 	dos.return_code=exitcode;
 	dos.return_mode=(tsr)?(Bit8u)RETURN_TSR:(Bit8u)RETURN_EXIT;
@@ -246,6 +249,9 @@ static void SetupCMDLine(Bit16u pspseg,DOS_ParamBlock & block) {
 	// if cmdtail==0 it will inited as empty in SetCommandTail
 	psp.SetCommandTail(block.exec.cmdtail);
 }
+
+void AutoMapDetectGame(char * name, Bit16u loadseg, Bit16u headersize);
+void AutoMapSetupBreakpoints();
 
 bool DOS_Execute(char * name,PhysPt block_pt,Bit8u flags) {
 	EXE_Header head;Bitu i;
@@ -400,6 +406,8 @@ bool DOS_Execute(char * name,PhysPt block_pt,Bit8u flags) {
 	delete[] loadbuf;
 	DOS_CloseFile(fhandle);
 
+	AutoMapDetectGame(name,loadseg,headersize);
+
 	/* Setup a psp */
 	if (flags!=OVERLAY) {
 		// Create psp after closing exe, to avoid dead file handle of exe in copied psp
@@ -476,6 +484,7 @@ bool DOS_Execute(char * name,PhysPt block_pt,Bit8u flags) {
 		/* Started from debug.com, then set breakpoint at start */
 		DEBUG_CheckExecuteBreakpoint(RealSeg(csip),RealOff(csip));
 #endif
+		AutoMapSetupBreakpoints();
 		/* Add the filename to PSP and environment MCB's */
 		char stripname[8]= { 0 };Bitu index=0;
 		while (char chr=*name++) {

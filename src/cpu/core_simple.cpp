@@ -30,6 +30,8 @@
 #if C_DEBUG
 #include "debug.h"
 #endif
+bool AutomapBreakpoint(void);
+extern Bitu automapCallback;
 
 #include "paging.h"
 #define SegBase(c)	SegPhys(c)
